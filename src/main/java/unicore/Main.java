@@ -2,19 +2,20 @@ package unicore;
 
 import javafx.application.Application;
 import javafx.scene.Scene;
-import javafx.scene.control.Label;
-import javafx.scene.layout.StackPane;
 import javafx.stage.Stage;
 
 public class Main extends Application {
 
     @Override
     public void start(Stage stage) {
-        Label title = new Label("UniCore");
-        StackPane root = new StackPane(title);
+        LoginView login = new LoginView();
 
-        Scene scene = new Scene(root, 1000, 650);
+        Scene scene = new Scene(login.getRoot(), 1100, 700);
+        scene.getStylesheets().add(getClass().getResource("style.css").toExternalForm());
+
         stage.setTitle("UniCore");
+        stage.setMinWidth(900);
+        stage.setMinHeight(620);
         stage.setScene(scene);
         stage.show();
     }
