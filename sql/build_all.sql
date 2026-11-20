@@ -1,0 +1,10 @@
+DROP DATABASE IF EXISTS unicore;
+
+source 01_profiles.sql;
+source 02_registration.sql;
+source 03_grading.sql;
+source 04_billing.sql;
+source 05_triggers.sql;
+source 06_views.sql;
+source 07_procedures.sql;
+source sample_data.sql;
