@@ -34,7 +34,7 @@ public class PasswordDialog {
         dialog.setTitle("Change password");
         dialog.setHeaderText(null);
         dialog.getDialogPane().setContent(form);
-        dialog.getDialogPane().getStylesheets().add(PasswordDialog.class.getResource("style.css").toExternalForm());
+        dialog.getDialogPane().getStylesheets().addAll(owner.getScene().getStylesheets());
         dialog.getDialogPane().getButtonTypes().addAll(ButtonType.CANCEL, ButtonType.OK);
 
         Button save = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);

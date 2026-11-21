@@ -4,6 +4,7 @@ import java.util.Locale;
 
 import javafx.geometry.Pos;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -11,6 +12,8 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 public class Ui {
+
+    private static boolean dark;
 
     public static Label label(String text, String... styles) {
         Label label = new Label(text);
@@ -83,6 +86,22 @@ public class Ui {
             ((Region) input).setMaxWidth(Double.MAX_VALUE);
         }
         return new VBox(6, label(text, "field-label"), input);
+    }
+
+    public static Button themeButton() {
+        Button button = new Button(dark ? "Light mode" : "Dark mode");
+        button.getStyleClass().add("link");
+        button.setOnAction(e -> {
+            String sheet = Ui.class.getResource("dark.css").toExternalForm();
+            dark = !dark;
+            if (dark) {
+                button.getScene().getStylesheets().add(sheet);
+            } else {
+                button.getScene().getStylesheets().remove(sheet);
+            }
+            button.setText(dark ? "Light mode" : "Dark mode");
+        });
+        return button;
     }
 
     public static String taka(double amount) {

@@ -113,6 +113,8 @@
     -fx-text-fill: -primary;
     -fx-padding: 0;
     -fx-border-color: transparent;
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
 }
 
 .link:hover {

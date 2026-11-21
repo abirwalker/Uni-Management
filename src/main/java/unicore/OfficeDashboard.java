@@ -89,7 +89,7 @@ public class OfficeDashboard {
         HBox.setHgrow(signOut, Priority.ALWAYS);
         HBox buttons = new HBox(8, password, signOut);
 
-        VBox side = new VBox(18, brand, nav, Ui.spacer(), who, buttons);
+        VBox side = new VBox(18, brand, nav, Ui.spacer(), Ui.themeButton(), who, buttons);
         side.getStyleClass().add("side");
         side.setPrefWidth(240);
         side.setMinWidth(240);

@@ -1,0 +1,44 @@
+.root {
+    -bg: #0f1513;
+    -surface: #18201d;
+    -surface-alt: #1f2925;
+    -ink: #e4ebe7;
+    -muted: #9bada5;
+    -line: #2c3833;
+    -primary: #5cc0ad;
+    -primary-dark: #4aae9b;
+    -primary-soft: #1c3631;
+    -on-primary: #0c1513;
+    -accent: #e39a5b;
+    -danger: #f2766b;
+    -danger-soft: #3b201d;
+}
+
+.wash {
+    -fx-background-color:
+        -bg,
+        radial-gradient(center 88% 6%, radius 60%, rgba(92, 192, 173, 0.12), transparent),
+        radial-gradient(center 4% 96%, radius 50%, rgba(227, 154, 91, 0.08), transparent);
+}
+
+.side,
+.login-card {
+    -fx-background-color: rgba(24, 32, 29, 0.7);
+    -fx-border-color: rgba(255, 255, 255, 0.06);
+}
+
+.warn-tag {
+    -fx-background-color: rgba(227, 154, 91, 0.16);
+}
+
+.nav-item:hover {
+    -fx-background-color: rgba(92, 192, 173, 0.08);
+}
+
+.text-field {
+    -fx-prompt-text-fill: #6f7f78;
+}
+
+.combo-box .arrow {
+    -fx-background-color: -muted;
+}
