@@ -196,7 +196,8 @@ public class LoginView {
                     FacultyDashboard dashboard = new FacultyDashboard(rs.getInt("faculty_id"));
                     root.getScene().setRoot(dashboard.getRoot());
                 } else {
-                    System.out.println("Signed in: user " + rs.getInt("user_id"));
+                    OfficeDashboard dashboard = new OfficeDashboard(id);
+                    root.getScene().setRoot(dashboard.getRoot());
                 }
             } else {
                 idField.getStyleClass().add("invalid");
