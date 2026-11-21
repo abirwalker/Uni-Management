@@ -23,7 +23,7 @@ BEGIN
   JOIN course_prerequisites p ON p.course_id = s.course_id
   JOIN courses c ON c.course_id = p.needs_id
   WHERE s.section_id = NEW.section_id
-    AND c.course_code NOT IN (SELECT course_code FROM transcript_view
+    AND c.course_code NOT IN (SELECT course_code FROM result_view
                               WHERE student_id = NEW.student_id AND grade_point > 0)
   LIMIT 1;
 

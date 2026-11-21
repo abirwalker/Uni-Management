@@ -135,7 +135,7 @@ public class GradeSummaryPage {
         stats.add(statCard("Passed", passed + " / " + graded, enrolled + " enrolled"), 3, 0);
 
         VBox gradeCard = Ui.panel(Ui.label("Grade spread", "panel-title"), gradeRows);
-        VBox studentCard = Ui.panel(Ui.panelHead("Students", Ui.label("Totals so far", "hint")),
+        VBox studentCard = Ui.panel(Ui.panelHead("Students", publishedTag(sectionId)),
                 Ui.headRow(STUDENT_COLS, new String[] {"ID", "Name", "Total", "Grade"},
                         new boolean[] {false, false, true, false}),
                 studentRows);
@@ -151,6 +151,20 @@ public class GradeSummaryPage {
         lower.add(studentCard, 1, 0);
 
         content.getChildren().addAll(stats, lower);
+    }
+
+    private Label publishedTag(int sectionId) {
+        try (Connection con = Database.connect();
+             PreparedStatement ps = con.prepareStatement("SELECT COUNT(*) FROM published_sections WHERE section_id = ?")) {
+            ps.setInt(1, sectionId);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next() && rs.getInt(1) > 0) {
+                return Ui.label("Published", "status-tag");
+            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+        return Ui.label("Not published yet", "warn-tag");
     }
 
     private VBox statCard(String key, String value, String note) {

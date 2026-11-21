@@ -25,6 +25,12 @@ CREATE TABLE grades (
   UNIQUE (enrollment_id, assessment_id)
 );
 
+CREATE TABLE published_sections (
+  section_id    INT      PRIMARY KEY,
+  published_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (section_id) REFERENCES sections(section_id)
+);
+
 INSERT INTO grade_scales VALUES
 ('A+', 80, 4.00),
 ('A', 75, 3.75),

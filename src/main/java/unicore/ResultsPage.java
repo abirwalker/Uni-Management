@@ -30,7 +30,7 @@ public class ResultsPage {
 
         if (semesters.isEmpty()) {
             root = new VBox(Ui.panel(Ui.label("No results yet", "info-value"),
-                    Ui.label("Your grades show here once your teachers enter marks.", "hint")));
+                    Ui.label("Your grades show here once your teachers publish them.", "hint")));
             return;
         }
 
@@ -77,7 +77,7 @@ public class ResultsPage {
 
     private ArrayList<String> loadSemesters() {
         ArrayList<String> list = new ArrayList<>();
-        String sql = "SELECT semester FROM transcript_view WHERE student_id = ? "
+        String sql = "SELECT semester FROM result_view WHERE student_id = ? "
                 + "GROUP BY semester ORDER BY MIN(enrollment_id)";
         try (Connection con = Database.connect();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -95,7 +95,7 @@ public class ResultsPage {
     private void showSemester(String semester) {
         rows.getChildren().clear();
         String sql = "SELECT course_code, title, credits, total_marks, letter_grade, grade_point "
-                + "FROM transcript_view WHERE student_id = ? AND semester = ? ORDER BY course_code";
+                + "FROM result_view WHERE student_id = ? AND semester = ? ORDER BY course_code";
         try (Connection con = Database.connect();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, studentId);

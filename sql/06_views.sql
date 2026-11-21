@@ -16,6 +16,13 @@ FROM course_totals t
 JOIN grade_scales gs
   ON gs.min_marks = (SELECT MAX(min_marks) FROM grade_scales WHERE min_marks <= t.total_marks);
 
+CREATE VIEW result_view AS
+SELECT t.enrollment_id, t.student_id, t.semester, t.course_code, t.title, t.credits,
+       t.total_marks, t.letter_grade, t.grade_point
+FROM transcript_view t
+JOIN enrollments e ON t.enrollment_id = e.enrollment_id
+JOIN published_sections p ON p.section_id = e.section_id;
+
 CREATE VIEW invoice_status_view AS
 SELECT i.invoice_id, i.student_id, st.full_name, i.semester, i.amount, i.paid_amount,
        i.amount - i.paid_amount AS due_amount, i.due_date,

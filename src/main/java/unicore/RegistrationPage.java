@@ -89,7 +89,7 @@ public class RegistrationPage {
             }
 
             PreparedStatement ps2 = con.prepareStatement(
-                    "SELECT course_code FROM transcript_view WHERE student_id = ? AND grade_point > 0");
+                    "SELECT course_code FROM result_view WHERE student_id = ? AND grade_point > 0");
             ps2.setString(1, studentId);
             ResultSet rs2 = ps2.executeQuery();
             while (rs2.next()) {

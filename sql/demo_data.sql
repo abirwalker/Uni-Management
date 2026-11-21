@@ -89,6 +89,9 @@ SELECT e.enrollment_id, a.assessment_id,
        ROUND(a.max_marks * (35 + MOD(MOD(e.student_id, 100) * 37, 50) + MOD(e.enrollment_id * 7 + a.assessment_id * 3, 15)) / 100)
 FROM enrollments e JOIN assessments a ON a.section_id = e.section_id;
 
+INSERT INTO published_sections (section_id, published_at)
+SELECT section_id, '2026-05-20 10:00:00' FROM sections WHERE semester = 'Spring 2026';
+
 INSERT INTO enrollments (student_id, section_id, enrolled_at)
 SELECT st.student_id, s.section_id, '2026-09-01 10:00:00'
 FROM students st CROSS JOIN sections s

@@ -4,11 +4,14 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 
 import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
@@ -21,8 +24,8 @@ public class MarkSheet {
 
     private static final double[] COLS = {120, -1, 90, 50, 64, 56};
     private static final double[] LOG_COLS = {130, 120, -1, 100, 170};
-    private static final java.time.format.DateTimeFormatter WHEN =
-            java.time.format.DateTimeFormatter.ofPattern("d MMM, h:mm a");
+    private static final DateTimeFormatter WHEN =
+            DateTimeFormatter.ofPattern("d MMM, h:mm a");
 
     private VBox root;
     private int sectionId;
@@ -36,6 +39,7 @@ public class MarkSheet {
     private ArrayList<Double> assessmentMax = new ArrayList<>();
     private int selected;
     private boolean editing;
+    private String publishedOn;
     private HBox picker = new HBox();
     private HBox footer = new HBox(10);
 
@@ -55,6 +59,7 @@ public class MarkSheet {
 
         loadAssessments();
         loadStudents();
+        loadPublished();
 
         root = new VBox(16);
         if (assessmentIds.isEmpty()) {
@@ -158,11 +163,16 @@ public class MarkSheet {
             save.getStyleClass().add("btn");
             save.setOnAction(e -> saveMarks());
             footer.getChildren().addAll(cancel, save);
+        } else if (publishedOn != null) {
+            footer.getChildren().add(Ui.label("Published " + publishedOn + " · marks are locked", "status-tag"));
         } else {
+            Button publish = new Button("Publish results");
+            publish.getStyleClass().add("btn-ghost");
+            publish.setOnAction(e -> publish());
             Button edit = new Button("Edit marks");
             edit.getStyleClass().add("btn");
             edit.setOnAction(e -> setEditing(true));
-            footer.getChildren().add(edit);
+            footer.getChildren().addAll(publish, edit);
         }
         picker.setDisable(editing);
     }
@@ -302,6 +312,43 @@ public class MarkSheet {
                     System.out.println(e.getMessage());
                 }
             }
+        }
+    }
+
+    private void loadPublished() {
+        publishedOn = null;
+        try (Connection con = Database.connect();
+             PreparedStatement ps = con.prepareStatement(
+                     "SELECT published_at FROM published_sections WHERE section_id = ?")) {
+            ps.setInt(1, sectionId);
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                publishedOn = rs.getTimestamp("published_at").toLocalDateTime()
+                        .format(DateTimeFormatter.ofPattern("d MMM yyyy"));
+            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+    }
+
+    private void publish() {
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.initOwner(root.getScene().getWindow());
+        confirm.setTitle("Publish results");
+        confirm.setHeaderText("Publish results for this section?");
+        confirm.setContentText("Students will see their grades, and marks can no longer be changed.");
+        if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
+        }
+        try (Connection con = Database.connect();
+             PreparedStatement ps = con.prepareStatement("INSERT INTO published_sections (section_id) VALUES (?)")) {
+            ps.setInt(1, sectionId);
+            ps.executeUpdate();
+            loadPublished();
+            showMessage("Results published. Students can see their grades now.", true);
+            showMarks();
+        } catch (SQLException e) {
+            showMessage("Could not publish: " + e.getMessage() + ".", false);
         }
     }
 
