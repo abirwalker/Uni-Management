@@ -106,6 +106,8 @@ JOIN assessments a ON a.section_id = e.section_id
 JOIN sections s ON s.section_id = e.section_id
 WHERE s.semester = 'Fall 2026';
 
+SET @changed_by = 'Sumit Alam Khan';
+
 UPDATE grades g
 JOIN enrollments e ON g.enrollment_id = e.enrollment_id
 JOIN assessments a ON g.assessment_id = a.assessment_id

@@ -11,8 +11,10 @@ public class MarksPage {
     private SectionPicker picker;
     private VBox sheet = new VBox();
     private Label sectionName = Ui.label("", "hint");
+    private String teacher;
 
-    public MarksPage(int facultyId, String semester, int sectionId) {
+    public MarksPage(int facultyId, String semester, int sectionId, String teacher) {
+        this.teacher = teacher;
         picker = new SectionPicker(facultyId, semester, id -> showSection(id));
         if (picker.isEmpty()) {
             root = new VBox(Ui.panel(Ui.label("No sections this semester", "info-value")));
@@ -33,6 +35,6 @@ public class MarksPage {
 
     private void showSection(int sectionId) {
         sectionName.setText(picker.nameOf(sectionId));
-        sheet.getChildren().setAll(new MarkSheet(sectionId).getRoot());
+        sheet.getChildren().setAll(new MarkSheet(sectionId, teacher).getRoot());
     }
 }

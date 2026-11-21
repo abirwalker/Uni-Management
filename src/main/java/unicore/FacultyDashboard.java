@@ -160,7 +160,7 @@ public class FacultyDashboard {
             setContent(new SchedulePage(facultyId, semester).getRoot());
         } else if (pageName.equals("Marks")) {
             subtitle.setText(semester + " · pick a section and an assessment");
-            setContent(new MarksPage(facultyId, semester, markSection).getRoot());
+            setContent(new MarksPage(facultyId, semester, markSection, name).getRoot());
         } else if (pageName.equals("Results")) {
             subtitle.setText(semester + " · grade summary for each section");
             setContent(new GradeSummaryPage(facultyId, semester).getRoot());

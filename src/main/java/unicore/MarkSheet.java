@@ -20,9 +20,14 @@ import javafx.scene.layout.VBox;
 public class MarkSheet {
 
     private static final double[] COLS = {120, -1, 90, 50, 64, 56};
+    private static final double[] LOG_COLS = {130, 120, -1, 100, 170};
+    private static final java.time.format.DateTimeFormatter WHEN =
+            java.time.format.DateTimeFormatter.ofPattern("d MMM, h:mm a");
 
     private VBox root;
     private int sectionId;
+    private String teacher;
+    private VBox history = new VBox();
     private Label message = new Label();
     private VBox rows = new VBox();
 
@@ -40,8 +45,9 @@ public class MarkSheet {
     private ArrayList<TextField> fields = new ArrayList<>();
     private HashMap<Integer, Double> savedMarks = new HashMap<>();
 
-    public MarkSheet(int sectionId) {
+    public MarkSheet(int sectionId, String teacher) {
         this.sectionId = sectionId;
+        this.teacher = teacher;
         message.setWrapText(true);
         message.setMaxWidth(Double.MAX_VALUE);
         message.setVisible(false);
@@ -87,7 +93,8 @@ public class MarkSheet {
                 Ui.headRow(COLS, new String[] {"ID", "Name", "Marks", "", "Total", "Grade"},
                         new boolean[] {false, false, false, false, true, false}),
                 rows, footer);
-        root.getChildren().addAll(message, sheet);
+        root.getChildren().addAll(message, sheet, history);
+        loadHistory();
 
         group.selectToggle(group.getToggles().get(0));
     }
@@ -247,6 +254,9 @@ public class MarkSheet {
         try {
             con = Database.connect();
             con.setAutoCommit(false);
+            PreparedStatement who = con.prepareStatement("SET @changed_by = ?");
+            who.setString(1, teacher);
+            who.execute();
             PreparedStatement insert = con.prepareStatement(
                     "INSERT INTO grades (enrollment_id, assessment_id, marks_obtained) VALUES (?, ?, ?)");
             PreparedStatement update = con.prepareStatement(
@@ -281,6 +291,7 @@ public class MarkSheet {
             editing = false;
             showMessage("Saved " + assessmentTitles.get(selected) + " marks for " + count + (count == 1 ? " student." : " students."), true);
             showMarks();
+            loadHistory();
         } catch (SQLException e) {
             showMessage("Could not save marks: " + e.getMessage(), false);
         } finally {
@@ -292,6 +303,41 @@ public class MarkSheet {
                 }
             }
         }
+    }
+
+    private void loadHistory() {
+        VBox list = new VBox();
+        String sql = "SELECT l.changed_at, e.student_id, a.title, l.old_marks, l.new_marks, l.changed_by "
+                + "FROM grade_log l "
+                + "JOIN grades g ON l.grade_id = g.grade_id "
+                + "JOIN enrollments e ON g.enrollment_id = e.enrollment_id "
+                + "JOIN assessments a ON g.assessment_id = a.assessment_id "
+                + "WHERE e.section_id = ? ORDER BY l.log_id DESC LIMIT 8";
+        try (Connection con = Database.connect();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, sectionId);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                list.getChildren().add(Ui.row(LOG_COLS,
+                        Ui.label(rs.getTimestamp("changed_at").toLocalDateTime().format(WHEN), "slot"),
+                        Ui.label(rs.getString("student_id"), "card-id"),
+                        Ui.label(rs.getString("title"), "slot"),
+                        Ui.number(formatMarks(rs.getDouble("old_marks")) + "  →  "
+                                + formatMarks(rs.getDouble("new_marks")), "info-value"),
+                        Ui.label(rs.getString("changed_by"), "hint")));
+            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+
+        history.getChildren().clear();
+        if (list.getChildren().isEmpty()) {
+            return;
+        }
+        history.getChildren().add(Ui.panel(Ui.panelHead("Changed marks", Ui.label("Logged by the database", "hint")),
+                Ui.headRow(LOG_COLS, new String[] {"When", "Student", "Assessment", "Old → new", "By"},
+                        new boolean[] {false, false, false, true, false}),
+                list));
     }
 
     private void showMessage(String text, boolean ok) {
