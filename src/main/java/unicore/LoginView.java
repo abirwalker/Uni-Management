@@ -1,5 +1,10 @@
 package unicore;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
@@ -171,7 +176,29 @@ public class LoginView {
         } else if (password.isEmpty()) {
             pwField.requestFocus();
         } else {
-            System.out.println("Sign in: " + getRole() + " " + id);
+            checkLogin(id, password);
+        }
+    }
+
+    private void checkLogin(String id, String password) {
+        String sql = "SELECT user_id FROM users WHERE username = ? AND password = SHA2(?, 256) AND role = ?";
+        try (Connection con = Database.connect();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, id);
+            ps.setString(2, password);
+            ps.setString(3, getRole());
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) {
+                System.out.println("Signed in: user " + rs.getInt("user_id"));
+            } else {
+                idField.getStyleClass().add("invalid");
+                showError(pwField, pwError, "Wrong " + idLabel.getText().toLowerCase() + " or password.");
+                pwField.clear();
+                pwField.requestFocus();
+            }
+        } catch (SQLException e) {
+            pwError.setText("Could not connect to the database.");
+            System.out.println(e.getMessage());
         }
     }
 
