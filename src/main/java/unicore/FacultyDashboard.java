@@ -25,6 +25,7 @@ public class FacultyDashboard {
     private String name = "";
     private String designation = "";
     private String department = "";
+    private String email = "";
     private Label title;
     private Label subtitle;
     private ScrollPane page;
@@ -48,7 +49,7 @@ public class FacultyDashboard {
     }
 
     private void loadFaculty() {
-        String sql = "SELECT f.full_name, f.designation, d.dept_code "
+        String sql = "SELECT f.full_name, f.designation, f.email, d.dept_code "
                 + "FROM faculty f JOIN departments d ON f.dept_id = d.dept_id "
                 + "WHERE f.faculty_id = ?";
         try (Connection con = Database.connect();
@@ -59,6 +60,7 @@ public class FacultyDashboard {
                 name = rs.getString("full_name");
                 designation = rs.getString("designation");
                 department = rs.getString("dept_code");
+                email = rs.getString("email");
             }
         } catch (SQLException e) {
             System.out.println(e.getMessage());
@@ -111,7 +113,15 @@ public class FacultyDashboard {
         signOut.setMaxWidth(Double.MAX_VALUE);
         signOut.setOnAction(e -> root.getScene().setRoot(new LoginView().getRoot()));
 
-        VBox side = new VBox(18, brand, nav, Ui.spacer(), who, signOut);
+        Button password = new Button("Password");
+        password.getStyleClass().add("btn-ghost");
+        password.setMaxWidth(Double.MAX_VALUE);
+        password.setOnAction(e -> PasswordDialog.show(root.getScene().getWindow(), email));
+        HBox.setHgrow(password, Priority.ALWAYS);
+        HBox.setHgrow(signOut, Priority.ALWAYS);
+        HBox buttons = new HBox(8, password, signOut);
+
+        VBox side = new VBox(18, brand, nav, Ui.spacer(), who, buttons);
         side.getStyleClass().add("side");
         side.setPrefWidth(240);
         side.setMinWidth(240);

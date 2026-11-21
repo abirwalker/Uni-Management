@@ -81,7 +81,15 @@ public class OfficeDashboard {
         signOut.setMaxWidth(Double.MAX_VALUE);
         signOut.setOnAction(e -> root.getScene().setRoot(new LoginView().getRoot()));
 
-        VBox side = new VBox(18, brand, nav, Ui.spacer(), who, signOut);
+        Button password = new Button("Password");
+        password.getStyleClass().add("btn-ghost");
+        password.setMaxWidth(Double.MAX_VALUE);
+        password.setOnAction(e -> PasswordDialog.show(root.getScene().getWindow(), username));
+        HBox.setHgrow(password, Priority.ALWAYS);
+        HBox.setHgrow(signOut, Priority.ALWAYS);
+        HBox buttons = new HBox(8, password, signOut);
+
+        VBox side = new VBox(18, brand, nav, Ui.spacer(), who, buttons);
         side.getStyleClass().add("side");
         side.setPrefWidth(240);
         side.setMinWidth(240);
