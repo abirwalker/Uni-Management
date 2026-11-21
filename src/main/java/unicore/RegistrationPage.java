@@ -177,7 +177,17 @@ public class RegistrationPage {
             ps.setString(1, studentId);
             ps.setInt(2, sectionId);
             ps.executeUpdate();
-            showMessage("Added " + code + " section " + sectionNo + ".", true);
+
+            String invoice = "";
+            PreparedStatement check = con.prepareStatement(
+                    "SELECT amount FROM fee_invoices WHERE student_id = ? AND semester = ?");
+            check.setString(1, studentId);
+            check.setString(2, semester);
+            ResultSet rs = check.executeQuery();
+            if (rs.next()) {
+                invoice = " Your invoice for " + semester + " is now " + Ui.taka(rs.getDouble("amount")) + ".";
+            }
+            showMessage("Added " + code + " section " + sectionNo + "." + invoice, true);
         } catch (SQLException e) {
             showMessage(e.getMessage(), false);
         }
