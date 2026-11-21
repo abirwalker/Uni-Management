@@ -301,9 +301,24 @@
     -fx-font-weight: 600;
 }
 
-.course-row {
-    -fx-padding: 10 0;
+.th-row {
+    -fx-padding: 0 0 8 0;
+}
+
+.th {
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -muted;
+}
+
+.tr {
+    -fx-padding: 12 0;
     -fx-border-color: -line transparent transparent transparent;
+}
+
+.slot {
+    -fx-font-size: 13px;
+    -fx-text-fill: -ink;
 }
 
 .course-code {
