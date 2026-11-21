@@ -222,3 +222,53 @@
     -fx-font-size: 15px;
     -fx-text-fill: -muted;
 }
+
+.panel {
+    -fx-background-color: -line, -surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 18, 17;
+    -fx-padding: 20 22;
+}
+
+.panel-title {
+    -fx-font-size: 14px;
+    -fx-font-weight: 600;
+    -fx-text-fill: -muted;
+}
+
+.status-tag {
+    -fx-background-color: -primary-soft;
+    -fx-text-fill: -primary;
+    -fx-background-radius: 999;
+    -fx-padding: 3 10;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+}
+
+.avatar-lg {
+    -fx-min-width: 56;
+    -fx-min-height: 56;
+    -fx-font-size: 19px;
+}
+
+.card-name {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+}
+
+.card-id {
+    -fx-font-family: "Consolas";
+    -fx-font-size: 15px;
+    -fx-text-fill: -muted;
+}
+
+.info-value {
+    -fx-font-size: 15px;
+    -fx-font-weight: 600;
+}
+
+.stat-value {
+    -fx-font-size: 44px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -primary;
+}
