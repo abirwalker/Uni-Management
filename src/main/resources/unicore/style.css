@@ -436,6 +436,16 @@
     -fx-pref-height: 34;
 }
 
+.tr.tr-same {
+    -fx-border-color: transparent;
+    -fx-padding: 0 0 12 0;
+}
+
+.tr.tr-tight {
+    -fx-border-color: transparent;
+    -fx-padding: 5 0;
+}
+
 .mark-value {
     -fx-padding: 0 13;
 }

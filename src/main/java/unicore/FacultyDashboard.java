@@ -90,7 +90,9 @@ public class FacultyDashboard {
         marksTab = navButton("Marks", navGroup, false);
         VBox nav = new VBox(4,
                 navButton("My sections", navGroup, true),
-                marksTab);
+                navButton("Schedule", navGroup, false),
+                marksTab,
+                navButton("Results", navGroup, false));
         navGroup.selectedToggleProperty().addListener((obs, oldItem, newItem) -> {
             if (newItem == null) {
                 navGroup.selectToggle(oldItem);
@@ -143,9 +145,15 @@ public class FacultyDashboard {
     private void showPage(String pageName) {
         String semester = currentSemester(facultyId);
         title.setText(pageName);
-        if (pageName.equals("Marks")) {
+        if (pageName.equals("Schedule")) {
+            subtitle.setText(semester + " · your classes for the week");
+            setContent(new SchedulePage(facultyId, semester).getRoot());
+        } else if (pageName.equals("Marks")) {
             subtitle.setText(semester + " · pick a section and an assessment");
             setContent(new MarksPage(facultyId, semester, markSection).getRoot());
+        } else if (pageName.equals("Results")) {
+            subtitle.setText(semester + " · grade summary for each section");
+            setContent(new GradeSummaryPage(facultyId, semester).getRoot());
         } else {
             subtitle.setText(semester + " · " + designation + ", " + department);
             setContent(new SectionsPage(facultyId, semester, this).getRoot());
