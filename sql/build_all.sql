@@ -9,4 +9,4 @@ source 06_views.sql;
 source 07_procedures.sql;
 source 08_users.sql;
 source 09_invoices.sql;
-source sample_data.sql;
+source demo_data.sql;
