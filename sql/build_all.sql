@@ -13,4 +13,5 @@ source 10_prerequisites.sql;
 source 11_grade_log.sql;
 source 12_drop_course.sql;
 source 13_publish.sql;
+source 14_class_slots.sql;
 source demo_data.sql;

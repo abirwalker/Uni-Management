@@ -4,10 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Locale;
 
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
@@ -17,9 +14,7 @@ import javafx.scene.layout.VBox;
 
 public class SchedulePage {
 
-    private static final String[] DAYS = {"Sat", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri"};
     private static final double[] COLS = {70, 180, -1, 90};
-    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("hh:mm a", Locale.US);
 
     private VBox root;
     private ArrayList<String[]> classes = new ArrayList<>();
@@ -89,19 +84,13 @@ public class SchedulePage {
     }
 
     private void addSlot(String slot, String code, String title, String sectionNo) {
-        String day = slot.substring(0, 3);
-        int open = slot.indexOf("(");
-        String time = slot.substring(4, open).trim();
-        String room = slot.substring(open + 1, slot.indexOf(")"));
-
-        int dayIndex = 0;
-        for (int i = 0; i < DAYS.length; i++) {
-            if (DAYS[i].equals(day)) {
-                dayIndex = i;
+        try {
+            for (String[] part : ClassTimes.parse(slot)) {
+                String key = ClassTimes.dayIndex(part[0]) + " " + part[3];
+                classes.add(new String[] {key, part[0], part[1], code, title, sectionNo, part[2]});
             }
+        } catch (IllegalArgumentException e) {
+            System.out.println("Bad class time: " + slot);
         }
-        String start = LocalTime.parse(time.substring(0, 8), TIME).toString();
-        String key = dayIndex + " " + start;
-        classes.add(new String[] {key, day, time, code, title, sectionNo, room});
     }
 }

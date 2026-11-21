@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 
 import javafx.geometry.Pos;
@@ -230,7 +231,7 @@ public class SectionListPage {
         Button save = new Button("Save section");
         save.getStyleClass().add("btn");
         save.setOnAction(e -> {
-            for (TextField f : new TextField[] {semesterField, sectionField, capacityField}) {
+            for (TextField f : new TextField[] {semesterField, sectionField, capacityField, scheduleField}) {
                 f.getStyleClass().remove("invalid");
             }
             int course = courseBox.getSelectionModel().getSelectedIndex();
@@ -258,10 +259,26 @@ public class SectionListPage {
                 return;
             }
             String schedule = scheduleField.getText().trim();
+            if (schedule.length() > 50) {
+                scheduleField.getStyleClass().add("invalid");
+                error.setText("Class times can be at most 50 characters.");
+                return;
+            }
+            ArrayList<String[]> slots;
+            try {
+                slots = ClassTimes.parse(schedule);
+            } catch (IllegalArgumentException ex) {
+                scheduleField.getStyleClass().add("invalid");
+                error.setText("Could not read \"" + ex.getMessage() + "\". Write it like Sun 08:15 AM (2417).");
+                return;
+            }
             String sql = "INSERT INTO sections (course_id, faculty_id, semester, section_no, schedule, capacity) "
                     + "VALUES (?, ?, ?, ?, ?, ?)";
-            try (Connection con = Database.connect();
-                 PreparedStatement ps = con.prepareStatement(sql)) {
+            Connection con = null;
+            try {
+                con = Database.connect();
+                con.setAutoCommit(false);
+                PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
                 ps.setInt(1, courseIds.get(course));
                 ps.setInt(2, teacherIds.get(teacher));
                 ps.setString(3, sem);
@@ -269,17 +286,48 @@ public class SectionListPage {
                 ps.setString(5, schedule.isEmpty() ? null : schedule);
                 ps.setInt(6, capacity);
                 ps.executeUpdate();
+                ResultSet keys = ps.getGeneratedKeys();
+                keys.next();
+                int newId = keys.getInt(1);
+
+                PreparedStatement slot = con.prepareStatement(
+                        "INSERT INTO class_slots (section_id, day, start_time, end_time, room) VALUES (?, ?, ?, ?, ?)");
+                for (String[] s : slots) {
+                    slot.setInt(1, newId);
+                    slot.setString(2, s[0]);
+                    slot.setString(3, s[3]);
+                    slot.setString(4, s[4]);
+                    slot.setString(5, s[2]);
+                    slot.executeUpdate();
+                }
+                con.commit();
                 opening = false;
                 message.setText("Opened " + courseBox.getValue().split(" · ")[0] + " section " + sectionNo
                         + " for " + sem + ". Add its assessments next.");
                 message.getStyleClass().setAll("label", "notice", "notice-ok");
                 build();
             } catch (SQLException ex) {
+                try {
+                    if (con != null) {
+                        con.rollback();
+                    }
+                } catch (SQLException rollbackError) {
+                    System.out.println(rollbackError.getMessage());
+                }
                 if (ex.getErrorCode() == 1062) {
                     sectionField.getStyleClass().add("invalid");
                     error.setText("Section " + sectionNo + " of this course already exists in " + sem + ".");
                 } else {
-                    error.setText(ex.getMessage());
+                    scheduleField.getStyleClass().add("invalid");
+                    error.setText(ex.getMessage() + ".");
+                }
+            } finally {
+                if (con != null) {
+                    try {
+                        con.close();
+                    } catch (SQLException closeError) {
+                        System.out.println(closeError.getMessage());
+                    }
                 }
             }
         });
