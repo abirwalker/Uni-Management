@@ -181,7 +181,7 @@ public class LoginView {
     }
 
     private void checkLogin(String id, String password) {
-        String sql = "SELECT user_id, student_id FROM users WHERE username = ? AND password = SHA2(?, 256) AND role = ?";
+        String sql = "SELECT user_id, student_id, faculty_id FROM users WHERE username = ? AND password = SHA2(?, 256) AND role = ?";
         try (Connection con = Database.connect();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, id);
@@ -191,6 +191,9 @@ public class LoginView {
             if (rs.next()) {
                 if (getRole().equals("student")) {
                     StudentDashboard dashboard = new StudentDashboard(rs.getString("student_id"));
+                    root.getScene().setRoot(dashboard.getRoot());
+                } else if (getRole().equals("faculty")) {
+                    FacultyDashboard dashboard = new FacultyDashboard(rs.getInt("faculty_id"));
                     root.getScene().setRoot(dashboard.getRoot());
                 } else {
                     System.out.println("Signed in: user " + rs.getInt("user_id"));
