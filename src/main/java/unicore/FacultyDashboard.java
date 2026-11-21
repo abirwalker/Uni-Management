@@ -28,6 +28,8 @@ public class FacultyDashboard {
     private Label title;
     private Label subtitle;
     private ScrollPane page;
+    private ToggleButton marksTab;
+    private int markSection;
 
     public FacultyDashboard(int facultyId) {
         this.facultyId = facultyId;
@@ -85,7 +87,10 @@ public class FacultyDashboard {
         brand.setAlignment(Pos.CENTER_LEFT);
 
         ToggleGroup navGroup = new ToggleGroup();
-        VBox nav = new VBox(4, navButton("My sections", navGroup, true));
+        marksTab = navButton("Marks", navGroup, false);
+        VBox nav = new VBox(4,
+                navButton("My sections", navGroup, true),
+                marksTab);
         navGroup.selectedToggleProperty().addListener((obs, oldItem, newItem) -> {
             if (newItem == null) {
                 navGroup.selectToggle(oldItem);
@@ -138,8 +143,21 @@ public class FacultyDashboard {
     private void showPage(String pageName) {
         String semester = currentSemester(facultyId);
         title.setText(pageName);
-        subtitle.setText(semester + " · " + designation + ", " + department);
-        VBox content = new SectionsPage(facultyId, semester).getRoot();
+        if (pageName.equals("Marks")) {
+            subtitle.setText(semester + " · pick a section and an assessment");
+            setContent(new MarksPage(facultyId, semester, markSection).getRoot());
+        } else {
+            subtitle.setText(semester + " · " + designation + ", " + department);
+            setContent(new SectionsPage(facultyId, semester, this).getRoot());
+        }
+    }
+
+    public void openMarks(int sectionId) {
+        markSection = sectionId;
+        marksTab.setSelected(true);
+    }
+
+    private void setContent(VBox content) {
         content.setPadding(new Insets(0, 18, 20, 0));
         page.setContent(content);
         page.setVvalue(0);

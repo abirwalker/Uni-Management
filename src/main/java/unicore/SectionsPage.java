@@ -6,6 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import javafx.geometry.Pos;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.layout.ColumnConstraints;
 import javafx.scene.layout.GridPane;
@@ -15,18 +16,20 @@ import javafx.scene.layout.VBox;
 
 public class SectionsPage {
 
-    private static final double[] COLS = {-1, 230, 56, 80};
+    private static final double[] COLS = {-1, 230, 56, 80, 80};
 
     private VBox root;
     private int facultyId;
     private String semester;
+    private FacultyDashboard dashboard;
     private int sectionCount;
     private int studentCount;
     private double creditLoad;
 
-    public SectionsPage(int facultyId, String semester) {
+    public SectionsPage(int facultyId, String semester, FacultyDashboard dashboard) {
         this.facultyId = facultyId;
         this.semester = semester;
+        this.dashboard = dashboard;
 
         VBox list = makeSectionList();
 
@@ -56,7 +59,7 @@ public class SectionsPage {
 
     private VBox makeSectionList() {
         VBox rows = new VBox();
-        String sql = "SELECT c.course_code, c.title, c.credits, s.section_no, s.schedule, s.capacity, "
+        String sql = "SELECT s.section_id, c.course_code, c.title, c.credits, s.section_no, s.schedule, s.capacity, "
                 + "COUNT(e.enrollment_id) AS enrolled "
                 + "FROM sections s "
                 + "JOIN courses c ON s.course_id = c.course_id "
@@ -71,7 +74,7 @@ public class SectionsPage {
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 int enrolled = rs.getInt("enrolled");
-                rows.getChildren().add(sectionRow(rs.getString("course_code"), rs.getString("title"),
+                rows.getChildren().add(sectionRow(rs.getInt("section_id"), rs.getString("course_code"), rs.getString("title"),
                         rs.getInt("section_no"), rs.getString("schedule"), rs.getDouble("credits"),
                         enrolled, rs.getInt("capacity")));
                 sectionCount++;
@@ -87,22 +90,29 @@ public class SectionsPage {
             card.getChildren().add(Ui.label("You have no sections this semester.", "hint"));
         } else {
             card.getChildren().addAll(
-                    Ui.headRow(COLS, new String[] {"Course", "Class times", "Credits", "Students"},
-                            new boolean[] {false, false, true, true}),
+                    Ui.headRow(COLS, new String[] {"Course", "Class times", "Credits", "Students", ""},
+                            new boolean[] {false, false, true, true, false}),
                     rows);
         }
         return card;
     }
 
-    private HBox sectionRow(String code, String courseTitle, int sectionNo, String schedule,
+    private HBox sectionRow(int sectionId, String code, String courseTitle, int sectionNo, String schedule,
                             double credits, int enrolled, int capacity) {
         Label codeLabel = Ui.label(code, "course-code");
         codeLabel.setMinWidth(Region.USE_PREF_SIZE);
         HBox line = new HBox(8, codeLabel, Ui.label(courseTitle, "info-value"));
         line.setAlignment(Pos.BASELINE_LEFT);
         VBox course = new VBox(3, line, Ui.label("Section " + sectionNo, "hint"));
+
+        Button marks = new Button("Marks");
+        marks.getStyleClass().add("btn-small");
+        marks.setOnAction(e -> dashboard.openMarks(sectionId));
+        HBox action = new HBox(marks);
+        action.setAlignment(Pos.CENTER_RIGHT);
+
         return Ui.row(COLS, course, OverviewPage.scheduleBox(schedule),
                 Ui.number(String.valueOf(credits), "slot"),
-                Ui.number(enrolled + " / " + capacity, "slot"));
+                Ui.number(enrolled + " / " + capacity, "slot"), action);
     }
 }

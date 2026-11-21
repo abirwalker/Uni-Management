@@ -430,3 +430,12 @@
     -fx-shape: " ";
     -fx-padding: 0;
 }
+
+.text-field.mark-field {
+    -fx-min-height: 34;
+    -fx-pref-height: 34;
+}
+
+.mark-value {
+    -fx-padding: 0 13;
+}
