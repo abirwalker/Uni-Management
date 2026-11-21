@@ -164,7 +164,10 @@ public class StudentDashboard {
         String semester = currentSemester(studentId);
         title.setText(pageName);
         VBox content;
-        if (pageName.equals("Overview")) {
+        if (pageName.equals("Course registration")) {
+            subtitle.setText(semester + " · up to " + MAX_CREDITS + " credits");
+            content = new RegistrationPage(studentId, semester).getRoot();
+        } else if (pageName.equals("Overview")) {
             subtitle.setText(semester + " · " + program + " · Intake " + intake + ", Section " + section);
             content = new OverviewPage(studentId, semester).getRoot();
         } else {

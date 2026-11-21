@@ -316,6 +316,57 @@
     -fx-border-color: -line transparent transparent transparent;
 }
 
+.danger-tag {
+    -fx-background-color: -danger-soft;
+    -fx-text-fill: -danger;
+    -fx-background-radius: 999;
+    -fx-padding: 3 10;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+}
+
+.warn-text {
+    -fx-text-fill: -accent;
+}
+
+.danger-text {
+    -fx-text-fill: -danger;
+}
+
+.btn-small {
+    -fx-background-color: -primary;
+    -fx-text-fill: -on-primary;
+    -fx-background-radius: 8;
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-padding: 5 14;
+    -fx-cursor: hand;
+}
+
+.btn-small:hover {
+    -fx-background-color: -primary-dark;
+}
+
+.notice {
+    -fx-background-radius: 12;
+    -fx-padding: 12 16;
+    -fx-font-size: 14px;
+}
+
+.notice-ok {
+    -fx-background-color: -primary-soft;
+    -fx-text-fill: -primary;
+}
+
+.notice-error {
+    -fx-background-color: -danger-soft;
+    -fx-text-fill: -danger;
+}
+
+.meter.warn .bar {
+    -fx-background-color: -accent;
+}
+
 .slot {
     -fx-font-size: 13px;
     -fx-text-fill: -ink;
