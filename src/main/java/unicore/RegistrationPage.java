@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 import javafx.geometry.Pos;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
@@ -19,7 +21,7 @@ import javafx.scene.layout.VBox;
 public class RegistrationPage {
 
     private static final int MIN_CREDITS = 9;
-    private static final double[] COLS = {-1, 170, 56, 64, 96};
+    private static final double[] COLS = {-1, 160, 56, 64, 170};
 
     private VBox root = new VBox(16);
     private String studentId;
@@ -30,6 +32,7 @@ public class RegistrationPage {
     private ArrayList<Integer> mySections = new ArrayList<>();
     private ArrayList<String> myCourses = new ArrayList<>();
     private ArrayList<String> passed = new ArrayList<>();
+    private ArrayList<Integer> droppable = new ArrayList<>();
     private HashMap<String, String> needs = new HashMap<>();
     private double myCredits;
 
@@ -63,8 +66,11 @@ public class RegistrationPage {
         myCourses.clear();
         passed.clear();
         needs.clear();
+        droppable.clear();
         myCredits = 0;
-        String sql = "SELECT s.section_id, c.course_code, c.credits FROM enrollments e "
+        String sql = "SELECT s.section_id, c.course_code, c.credits, "
+                + "(SELECT COUNT(*) FROM grades g WHERE g.enrollment_id = e.enrollment_id) AS marks "
+                + "FROM enrollments e "
                 + "JOIN sections s ON e.section_id = s.section_id "
                 + "JOIN courses c ON s.course_id = c.course_id "
                 + "WHERE e.student_id = ? AND s.semester = ?";
@@ -77,6 +83,9 @@ public class RegistrationPage {
                 mySections.add(rs.getInt("section_id"));
                 myCourses.add(rs.getString("course_code"));
                 myCredits += rs.getDouble("credits");
+                if (rs.getInt("marks") == 0) {
+                    droppable.add(rs.getInt("section_id"));
+                }
             }
 
             PreparedStatement ps2 = con.prepareStatement(
@@ -186,7 +195,14 @@ public class RegistrationPage {
         }
 
         Region action;
-        if (mySections.contains(sectionId)) {
+        if (mySections.contains(sectionId) && droppable.contains(sectionId)) {
+            Button drop = new Button("Drop");
+            drop.getStyleClass().addAll("btn-ghost", "btn-mini");
+            drop.setOnAction(e -> dropSection(sectionId, code, sectionNo));
+            HBox both = new HBox(8, Ui.label("Registered", "status-tag"), drop);
+            both.setAlignment(Pos.CENTER_RIGHT);
+            action = both;
+        } else if (mySections.contains(sectionId)) {
             action = Ui.label("Registered", "status-tag");
         } else if (myCourses.contains(code)) {
             action = Ui.label("Taken", "hint");
@@ -229,6 +245,38 @@ public class RegistrationPage {
                 invoice = " Your invoice for " + semester + " is now " + Ui.taka(rs.getDouble("amount")) + ".";
             }
             showMessage("Added " + code + " section " + sectionNo + "." + invoice, true);
+        } catch (SQLException e) {
+            showMessage(e.getMessage(), false);
+        }
+    }
+
+    private void dropSection(int sectionId, String code, int sectionNo) {
+        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+        confirm.initOwner(root.getScene().getWindow());
+        confirm.setTitle("Drop course");
+        confirm.setHeaderText("Drop " + code + " section " + sectionNo + "?");
+        confirm.setContentText("Your seat goes to someone else and the course fee comes off your invoice.");
+        if (confirm.showAndWait().orElse(ButtonType.CANCEL) != ButtonType.OK) {
+            return;
+        }
+
+        try (Connection con = Database.connect();
+             PreparedStatement ps = con.prepareStatement(
+                     "DELETE FROM enrollments WHERE student_id = ? AND section_id = ?")) {
+            ps.setString(1, studentId);
+            ps.setInt(2, sectionId);
+            ps.executeUpdate();
+
+            String invoice = " You have no invoice for " + semester + " now.";
+            PreparedStatement check = con.prepareStatement(
+                    "SELECT amount FROM fee_invoices WHERE student_id = ? AND semester = ?");
+            check.setString(1, studentId);
+            check.setString(2, semester);
+            ResultSet rs = check.executeQuery();
+            if (rs.next()) {
+                invoice = " Your invoice for " + semester + " is now " + Ui.taka(rs.getDouble("amount")) + ".";
+            }
+            showMessage("Dropped " + code + " section " + sectionNo + "." + invoice, true);
         } catch (SQLException e) {
             showMessage(e.getMessage(), false);
         }

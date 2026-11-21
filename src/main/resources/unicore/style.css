@@ -495,3 +495,9 @@
 .dialog-pane > .button-bar > .container {
     -fx-padding: 4 12 12 12;
 }
+
+.btn-mini {
+    -fx-min-height: 26;
+    -fx-padding: 0 10;
+    -fx-font-size: 13px;
+}

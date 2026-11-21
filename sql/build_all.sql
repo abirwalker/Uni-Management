@@ -11,4 +11,5 @@ source 08_users.sql;
 source 09_invoices.sql;
 source 10_prerequisites.sql;
 source 11_grade_log.sql;
+source 12_drop_course.sql;
 source demo_data.sql;
