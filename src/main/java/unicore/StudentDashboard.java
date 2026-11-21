@@ -167,6 +167,9 @@ public class StudentDashboard {
         if (pageName.equals("Course registration")) {
             subtitle.setText(semester + " · up to " + MAX_CREDITS + " credits");
             content = new RegistrationPage(studentId, semester).getRoot();
+        } else if (pageName.equals("Results")) {
+            subtitle.setText("Grades use the UGC scale: 80 and above is A+ (4.00)");
+            content = new ResultsPage(studentId).getRoot();
         } else if (pageName.equals("Overview")) {
             subtitle.setText(semester + " · " + program + " · Intake " + intake + ", Section " + section);
             content = new OverviewPage(studentId, semester).getRoot();

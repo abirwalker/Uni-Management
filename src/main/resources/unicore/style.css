@@ -333,6 +333,17 @@
     -fx-text-fill: -danger;
 }
 
+.grade {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+}
+
+.big-number {
+    -fx-font-size: 40px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -primary;
+}
+
 .btn-small {
     -fx-background-color: -primary;
     -fx-text-fill: -on-primary;
