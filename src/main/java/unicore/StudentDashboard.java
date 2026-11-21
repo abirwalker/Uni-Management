@@ -170,12 +170,12 @@ public class StudentDashboard {
         } else if (pageName.equals("Results")) {
             subtitle.setText("Grades use the UGC scale: 80 and above is A+ (4.00)");
             content = new ResultsPage(studentId).getRoot();
-        } else if (pageName.equals("Overview")) {
+        } else if (pageName.equals("Fees")) {
+            subtitle.setText("Invoice and payments for " + semester);
+            content = new FeesPage(studentId).getRoot();
+        } else {
             subtitle.setText(semester + " · " + program + " · Intake " + intake + ", Section " + section);
             content = new OverviewPage(studentId, semester).getRoot();
-        } else {
-            subtitle.setText("");
-            content = new VBox();
         }
         content.setPadding(new Insets(0, 18, 20, 0));
         page.setContent(content);

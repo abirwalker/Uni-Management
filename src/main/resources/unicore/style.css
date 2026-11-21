@@ -316,6 +316,15 @@
     -fx-border-color: -line transparent transparent transparent;
 }
 
+.warn-tag {
+    -fx-background-color: #fbeee2;
+    -fx-text-fill: -accent;
+    -fx-background-radius: 999;
+    -fx-padding: 3 10;
+    -fx-font-size: 12px;
+    -fx-font-weight: 600;
+}
+
 .danger-tag {
     -fx-background-color: -danger-soft;
     -fx-text-fill: -danger;
