@@ -48,13 +48,18 @@ Passwords are stored as SHA-256 hashes using MySQL's `SHA2()` function.
 |----------------------|----------------------------------------------------------------------|
 | `01_profiles.sql`    | departments, programs, students, faculty                             |
 | `02_registration.sql`| courses, sections, enrollments                                       |
-| `03_grading.sql`     | grade scale, assessments, grades                                     |
+| `03_grading.sql`     | grade scale, assessments, grades, published sections                |
 | `04_billing.sql`     | fee invoices, payments                                               |
 | `05_triggers.sql`    | seat limit and same-course check, marks checks, payment update       |
-| `06_views.sql`       | course totals, transcript, invoice status, section seats             |
+| `06_views.sql`       | course totals, transcript, published results, invoice status, seats |
 | `07_procedures.sql`  | `get_sgpa`, `get_cgpa`                                               |
 | `08_users.sql`       | login accounts                                                       |
 | `09_invoices.sql`    | fee rates and the trigger that creates or updates the invoice        |
+| `10_prerequisites.sql` | course prerequisites and the check on registration                 |
+| `11_grade_log.sql`   | history of every changed mark                                        |
+| `12_drop_course.sql` | dropping a course and lowering the invoice                           |
+| `13_publish.sql`     | publishing results and locking marks                                 |
+| `14_class_slots.sql` | class times as rows, with room, teacher and student clash checks    |
 | `demo_data.sql`      | sample students, two semesters of sections, marks and payments       |
 
 Things the database handles by itself:
@@ -64,6 +69,12 @@ Things the database handles by itself:
 - `add_invoice` creates the semester invoice on first registration and adds the course fee for each course after that
 - `add_payment` adds every payment to the invoice's paid amount
 - `transcript_view` turns total marks into a letter grade using `grade_scales`
+- `check_prerequisites` stops registration until the needed course is passed
+- `log_marks_change` writes the old and new mark to `grade_log` whenever a mark is changed
+- `check_drop` / `drop_invoice` refuse a drop once marks are entered, and take the course fee off the invoice
+- `check_publish` refuses to publish a section while any mark is missing; `lock_marks_insert` / `lock_marks_update` lock marks after that
+- `result_view` only shows published sections, so students (and `get_sgpa` / `get_cgpa`) only see published results
+- `check_slot` stops double-booking a room or a teacher; `check_clash` stops a student taking two classes at the same time
 
 ### ER diagram
 
@@ -85,6 +96,10 @@ erDiagram
     fee_invoices ||--o{ payments : "paid by"
     students ||--o| users : "signs in as"
     faculty ||--o| users : "signs in as"
+    courses ||--o{ course_prerequisites : needs
+    grades ||--o{ grade_log : "changed in"
+    sections ||--o| published_sections : "published as"
+    sections ||--o{ class_slots : "meets in"
 
     students {
         char student_id PK
@@ -142,6 +157,21 @@ erDiagram
         int invoice_id FK
         decimal amount
         varchar method
+    }
+    class_slots {
+        int slot_id PK
+        int section_id FK
+        char day
+        time start_time
+        time end_time
+        varchar room
+    }
+    grade_log {
+        int log_id PK
+        int grade_id FK
+        decimal old_marks
+        decimal new_marks
+        varchar changed_by
     }
     users {
         int user_id PK
