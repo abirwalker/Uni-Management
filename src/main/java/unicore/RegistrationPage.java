@@ -5,6 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.HashMap;
 
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -28,6 +29,8 @@ public class RegistrationPage {
     private VBox rows = new VBox();
     private ArrayList<Integer> mySections = new ArrayList<>();
     private ArrayList<String> myCourses = new ArrayList<>();
+    private ArrayList<String> passed = new ArrayList<>();
+    private HashMap<String, String> needs = new HashMap<>();
     private double myCredits;
 
     public RegistrationPage(String studentId, String semester) {
@@ -58,6 +61,8 @@ public class RegistrationPage {
     private void loadMine() {
         mySections.clear();
         myCourses.clear();
+        passed.clear();
+        needs.clear();
         myCredits = 0;
         String sql = "SELECT s.section_id, c.course_code, c.credits FROM enrollments e "
                 + "JOIN sections s ON e.section_id = s.section_id "
@@ -73,9 +78,39 @@ public class RegistrationPage {
                 myCourses.add(rs.getString("course_code"));
                 myCredits += rs.getDouble("credits");
             }
+
+            PreparedStatement ps2 = con.prepareStatement(
+                    "SELECT course_code FROM transcript_view WHERE student_id = ? AND grade_point > 0");
+            ps2.setString(1, studentId);
+            ResultSet rs2 = ps2.executeQuery();
+            while (rs2.next()) {
+                passed.add(rs2.getString("course_code"));
+            }
+
+            ResultSet rs3 = con.createStatement().executeQuery(
+                    "SELECT c.course_code, n.course_code AS needs FROM course_prerequisites p "
+                    + "JOIN courses c ON p.course_id = c.course_id "
+                    + "JOIN courses n ON p.needs_id = n.course_id");
+            while (rs3.next()) {
+                String code = rs3.getString("course_code");
+                String need = rs3.getString("needs");
+                needs.put(code, needs.containsKey(code) ? needs.get(code) + ", " + need : need);
+            }
         } catch (SQLException e) {
             System.out.println(e.getMessage());
         }
+    }
+
+    private boolean missingPrerequisite(String code) {
+        if (!needs.containsKey(code)) {
+            return false;
+        }
+        for (String need : needs.get(code).split(", ")) {
+            if (!passed.contains(need)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private VBox makeLoadCard() {
@@ -137,7 +172,11 @@ public class RegistrationPage {
         codeLabel.setMinWidth(Region.USE_PREF_SIZE);
         HBox line = new HBox(8, codeLabel, Ui.label(title, "info-value"));
         line.setAlignment(Pos.BASELINE_LEFT);
-        VBox course = new VBox(3, line, Ui.label("Section " + sectionNo, "hint"));
+        String sub = "Section " + sectionNo;
+        if (needs.containsKey(code)) {
+            sub += " · Needs " + needs.get(code);
+        }
+        VBox course = new VBox(3, line, Ui.label(sub, "hint"));
 
         Label seats = Ui.number(enrolled + " / " + capacity, "slot");
         if (seatsLeft <= 0) {
@@ -151,6 +190,8 @@ public class RegistrationPage {
             action = Ui.label("Registered", "status-tag");
         } else if (myCourses.contains(code)) {
             action = Ui.label("Taken", "hint");
+        } else if (missingPrerequisite(code)) {
+            action = Ui.label("Locked", "warn-tag");
         } else if (seatsLeft <= 0) {
             action = Ui.label("Full", "danger-tag");
         } else {

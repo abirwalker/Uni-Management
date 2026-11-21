@@ -35,6 +35,14 @@ INSERT INTO courses VALUES
 (NULL, 'CSE 203', 'Discrete Mathematics', 3, 1),
 (NULL, 'CSE 201', 'Digital Logic Design', 3, 1);
 
+INSERT INTO course_prerequisites VALUES
+(1, 7),
+(2, 8),
+(3, 7),
+(4, 8),
+(5, 7),
+(6, 8);
+
 INSERT INTO sections VALUES
 (NULL, 7, 2, 'Spring 2026', 7, 'Sun 11:15 AM (2316), Tue 11:15 AM (2316)', 40),
 (NULL, 8, 2, 'Spring 2026', 7, 'Mon 08:15 AM - 11:15 AM (2417)', 40),
@@ -53,15 +61,7 @@ FROM students st CROSS JOIN sections s
 WHERE s.semester = 'Spring 2026'
 ORDER BY st.student_id, s.section_id;
 
-INSERT INTO enrollments (student_id, section_id, enrolled_at)
-SELECT st.student_id, s.section_id, '2026-09-01 10:00:00'
-FROM students st CROSS JOIN sections s
-WHERE s.semester = 'Fall 2026'
-  AND NOT (st.student_id = '20250000110' AND s.section_id IN (9, 10))
-ORDER BY st.student_id, s.section_id;
-
 UPDATE fee_invoices SET issued_on = '2026-01-10', due_date = '2026-02-15' WHERE semester = 'Spring 2026';
-UPDATE fee_invoices SET issued_on = '2026-09-01', due_date = '2026-10-15' WHERE semester = 'Fall 2026';
 
 INSERT INTO assessments (section_id, title, max_marks)
 SELECT section_id, 'Attendance', 10 FROM sections;
@@ -88,6 +88,23 @@ INSERT INTO grades (enrollment_id, assessment_id, marks_obtained)
 SELECT e.enrollment_id, a.assessment_id,
        ROUND(a.max_marks * (35 + MOD(MOD(e.student_id, 100) * 37, 50) + MOD(e.enrollment_id * 7 + a.assessment_id * 3, 15)) / 100)
 FROM enrollments e JOIN assessments a ON a.section_id = e.section_id;
+
+INSERT INTO enrollments (student_id, section_id, enrolled_at)
+SELECT st.student_id, s.section_id, '2026-09-01 10:00:00'
+FROM students st CROSS JOIN sections s
+WHERE s.semester = 'Fall 2026'
+  AND NOT (st.student_id = '20250000110' AND s.section_id IN (9, 10))
+ORDER BY st.student_id, s.section_id;
+
+UPDATE fee_invoices SET issued_on = '2026-09-01', due_date = '2026-10-15' WHERE semester = 'Fall 2026';
+
+INSERT INTO grades (enrollment_id, assessment_id, marks_obtained)
+SELECT e.enrollment_id, a.assessment_id,
+       ROUND(a.max_marks * (35 + MOD(MOD(e.student_id, 100) * 37, 50) + MOD(e.enrollment_id * 7 + a.assessment_id * 3, 15)) / 100)
+FROM enrollments e
+JOIN assessments a ON a.section_id = e.section_id
+JOIN sections s ON s.section_id = e.section_id
+WHERE s.semester = 'Fall 2026';
 
 UPDATE grades g
 JOIN enrollments e ON g.enrollment_id = e.enrollment_id
