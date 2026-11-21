@@ -78,6 +78,13 @@ public class Ui {
         return row;
     }
 
+    public static VBox field(String text, Node input) {
+        if (input instanceof Region) {
+            ((Region) input).setMaxWidth(Double.MAX_VALUE);
+        }
+        return new VBox(6, label(text, "field-label"), input);
+    }
+
     public static String taka(double amount) {
         return "৳" + String.format(Locale.US, "%,.0f", amount);
     }

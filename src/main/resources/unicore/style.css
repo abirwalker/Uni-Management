@@ -449,3 +449,38 @@
 .mark-value {
     -fx-padding: 0 13;
 }
+
+.combo-box {
+    -fx-background-color: -line, -surface;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 10, 9;
+    -fx-min-height: 44;
+}
+
+.combo-box:focused {
+    -fx-background-color: -primary, -surface;
+    -fx-background-insets: 0, 2;
+}
+
+.combo-box .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: -ink;
+    -fx-padding: 0 12;
+}
+
+.combo-box-popup .list-view {
+    -fx-background-color: -line, -surface;
+    -fx-background-insets: 0, 1;
+}
+
+.combo-box-popup .list-view .list-cell {
+    -fx-padding: 8 12;
+    -fx-background-color: -surface;
+    -fx-text-fill: -ink;
+}
+
+.combo-box-popup .list-view .list-cell:hover,
+.combo-box-popup .list-view .list-cell:selected {
+    -fx-background-color: -primary-soft;
+    -fx-text-fill: -primary;
+}
