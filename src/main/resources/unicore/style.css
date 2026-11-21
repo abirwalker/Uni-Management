@@ -267,6 +267,24 @@
     -fx-font-weight: 600;
 }
 
+.course-row {
+    -fx-padding: 10 0;
+    -fx-border-color: -line transparent transparent transparent;
+}
+
+.course-code {
+    -fx-font-family: "Consolas";
+    -fx-font-size: 14px;
+    -fx-text-fill: -primary;
+}
+
+.plain-scroll,
+.plain-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
 .stat-value {
     -fx-font-size: 44px;
     -fx-font-weight: bold;

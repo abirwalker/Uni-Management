@@ -12,6 +12,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
 import javafx.scene.layout.BorderPane;
@@ -164,9 +165,10 @@ public class StudentDashboard {
         VBox cgpaCard = makeCgpaCard();
         HBox cards = new HBox(16, idCard, cgpaCard);
         HBox.setHgrow(idCard, Priority.ALWAYS);
-        overview = new VBox(16, cards);
+        overview = new VBox(16, cards, makeCourseList());
 
         VBox main = new VBox(24, heading, overview);
+        VBox.setVgrow(overview, Priority.ALWAYS);
         main.setPadding(new Insets(12, 8, 8, 32));
         return main;
     }
@@ -209,6 +211,83 @@ public class StudentDashboard {
         Label v = new Label(value);
         v.getStyleClass().add("info-value");
         grid.add(new VBox(2, k, v), col, row);
+    }
+
+    private VBox makeCourseList() {
+        Label listTitle = new Label("This semester");
+        listTitle.getStyleClass().add("panel-title");
+        Label totalLabel = new Label();
+        totalLabel.getStyleClass().add("hint");
+        Region gap = new Region();
+        HBox.setHgrow(gap, Priority.ALWAYS);
+        HBox top = new HBox(listTitle, gap, totalLabel);
+        top.setAlignment(Pos.CENTER_LEFT);
+
+        VBox rows = new VBox();
+        String sql = "SELECT c.course_code, c.title, c.credits, s.semester, s.schedule, f.full_name "
+                + "FROM enrollments e "
+                + "JOIN sections s ON e.section_id = s.section_id "
+                + "JOIN courses c ON s.course_id = c.course_id "
+                + "JOIN faculty f ON s.faculty_id = f.faculty_id "
+                + "WHERE e.student_id = ? AND s.semester = ("
+                + "  SELECT s2.semester FROM enrollments e2 "
+                + "  JOIN sections s2 ON e2.section_id = s2.section_id "
+                + "  WHERE e2.student_id = ? ORDER BY e2.enrolled_at DESC LIMIT 1) "
+                + "ORDER BY c.course_code";
+        double total = 0;
+        String semester = "";
+        try (Connection con = Database.connect();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setString(1, studentId);
+            ps.setString(2, studentId);
+            ResultSet rs = ps.executeQuery();
+            while (rs.next()) {
+                rows.getChildren().add(courseRow(rs.getString("course_code"), rs.getString("title"),
+                        rs.getString("full_name"), rs.getString("schedule"), rs.getDouble("credits")));
+                total += rs.getDouble("credits");
+                semester = rs.getString("semester");
+            }
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+
+        if (rows.getChildren().isEmpty()) {
+            Label empty = new Label("You are not registered for any courses yet.");
+            empty.getStyleClass().add("hint");
+            rows.getChildren().add(empty);
+        } else {
+            listTitle.setText("This semester · " + semester);
+            totalLabel.setText(rows.getChildren().size() + " courses · " + total + " credits");
+        }
+
+        ScrollPane scroll = new ScrollPane(rows);
+        scroll.setFitToWidth(true);
+        scroll.getStyleClass().add("plain-scroll");
+        VBox.setVgrow(scroll, Priority.ALWAYS);
+
+        VBox card = new VBox(12, top, scroll);
+        card.getStyleClass().add("panel");
+        VBox.setVgrow(card, Priority.ALWAYS);
+        return card;
+    }
+
+    private HBox courseRow(String code, String courseTitle, String teacher, String schedule, double courseCredits) {
+        Label codeLabel = new Label(code);
+        codeLabel.getStyleClass().add("course-code");
+        codeLabel.setMinWidth(76);
+        Label titleLabel = new Label(courseTitle);
+        titleLabel.getStyleClass().add("info-value");
+        Label sub = new Label(teacher + " · " + schedule);
+        sub.getStyleClass().add("hint");
+        VBox text = new VBox(2, titleLabel, sub);
+        HBox.setHgrow(text, Priority.ALWAYS);
+        Label creditLabel = new Label(courseCredits + " cr");
+        creditLabel.getStyleClass().add("hint");
+
+        HBox row = new HBox(12, codeLabel, text, creditLabel);
+        row.setAlignment(Pos.CENTER_LEFT);
+        row.getStyleClass().add("course-row");
+        return row;
     }
 
     private VBox makeCgpaCard() {
