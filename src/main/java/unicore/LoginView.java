@@ -181,7 +181,7 @@ public class LoginView {
     }
 
     private void checkLogin(String id, String password) {
-        String sql = "SELECT user_id FROM users WHERE username = ? AND password = SHA2(?, 256) AND role = ?";
+        String sql = "SELECT user_id, student_id FROM users WHERE username = ? AND password = SHA2(?, 256) AND role = ?";
         try (Connection con = Database.connect();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, id);
@@ -189,7 +189,12 @@ public class LoginView {
             ps.setString(3, getRole());
             ResultSet rs = ps.executeQuery();
             if (rs.next()) {
-                System.out.println("Signed in: user " + rs.getInt("user_id"));
+                if (getRole().equals("student")) {
+                    StudentDashboard dashboard = new StudentDashboard(rs.getString("student_id"));
+                    root.getScene().setRoot(dashboard.getRoot());
+                } else {
+                    System.out.println("Signed in: user " + rs.getInt("user_id"));
+                }
             } else {
                 idField.getStyleClass().add("invalid");
                 showError(pwField, pwError, "Wrong " + idLabel.getText().toLowerCase() + " or password.");
